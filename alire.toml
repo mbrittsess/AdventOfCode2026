@@ -1,0 +1,11 @@
+name = "aoc2026"
+description = "Advent of Code 2026 Solutions"
+version = "0.1.0-dev"
+
+authors = ["Matthew Sessions"]
+maintainers = ["Matthew Sessions <mbrittsess@hotmail.com>"]
+licenses = "MIT"
+website = ""
+tags = []
+
+executables = ["aoc2026"]

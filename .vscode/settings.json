@@ -1,0 +1,5 @@
+{
+    "ada.projectFile": "aoc2026.gpr",
+    "sarif-viewer.connectToGithubCodeScanning": "off",
+    "ada.onTypeFormatting.indentOnly": false
+}
