@@ -1,64 +1,91 @@
 with Ada.Text_IO; use Ada.Text_IO;
 with Ada.Containers.Generic_Array_Sort;
 
-with Day1_Input; use Day1_Input;
 with Day1_Types; use Day1_Types;
 
 procedure Day1 is
-   subtype Container_ID_Collection is Input_Collection;
+   type Container_Info is
+      record
+         Id          : Container_ID;
+         Occurrences : Natural;
+      end record;
 
-   procedure Increment ( N : in out Natural ) is
+   type Container_Info_List is array ( Positive range <> ) of Container_Info;
+
+   function Get_Container_Id return Container_ID is
+      Line : String := Get_Line;
    begin
-      N := N + 1;
-   end Increment;
+      return To_Container_ID(Line);
+   end Get_Container_Id;
 
-   Input : constant Input_Collection := Day1_Mapped.Inputs;
-   Occurrences : array ( Container_ID'Range ) of Natural := (others => 0);
-
-   function SortByOccurrence ( Left, Right : Container_ID ) return Boolean is
-      LeftOccur  : Natural := Occurrences(Left);
-      RightOccur : Natural := Occurrences(Right);
+   function Get_Day_Input ( List : Container_Info_List ) return Container_Info_List is
    begin
-      if LeftOccur = RightOccur then
-         return Left < Right;
+      if End_Of_File then
+         return List;
       else
-         return LeftOccur < RightOccur;
-      end if;
-   end SortByOccurrence;
+         declare
+            Id : Container_ID := Get_Container_Id;
+            Candidate : Container_Info_List := List;
 
-   procedure Sort_By_Occurrences is new Ada.Containers.Generic_Array_Sort(
-      Index_Type   => Input_Index,
-      Element_Type => Container_ID,
-      Array_Type   => Input_Collection,
-      "<"          => SortByOccurrence
+         begin
+            for Idx in Candidate'Range loop
+               if Id = Candidate(Idx).Id then
+                  Candidate(Idx).Occurrences := Candidate(Idx).Occurrences + 1;
+                  return Get_Day_Input(Candidate);
+               end if;
+            end loop;
+
+            return Get_Day_Input(Candidate & Container_Info'(Id => Id, Occurrences => 1));
+         end;
+      end if;
+   end Get_Day_Input;
+
+   function Get_Day_Input return Container_Info_List is
+      Start_List : Container_Info_List := ( 1 => ( Id => Get_Container_Id, Occurrences => 1) );
+   begin
+      return Get_Day_Input(Start_List);
+   end Get_Day_Input;
+
+   Containers_List : Container_Info_List := Get_Day_Input;
+
+   function Container_Occurrence_Order ( Left, Right : Container_Info ) return Boolean is
+   begin
+      if Left.Occurrences = Right.Occurrences then
+         return Left.Id < Right.Id;
+      else
+         return Left.Occurrences < Right.Occurrences;
+      end if;
+   end Container_Occurrence_Order;
+
+   procedure Sort_Containers_List is new Ada.Containers.Generic_Array_Sort(
+      Index_Type => Positive,
+      Element_Type => Container_Info,
+      Array_Type => Container_Info_List,
+      "<" => Container_Occurrence_Order
    );
 
-   -- Will be sorted after reading input
-   IDs_By_Occurrence : Input_Collection := [for Idx in Input_Index(Container_ID'First) .. Input_Index(Container_ID'Last) => Container_ID(Idx)];
 begin
-   for ID : Container_ID of Input loop
-      Increment(Occurrences(ID));
-   end loop;
-
-   for ID in Container_ID'Range loop
-      if Occurrences(ID) /= 0 then
-         Put_Line("Occurrence of ID " & ID'Image & " is " & Occurrences(ID)'Image & " times");
-      end if;
-   end loop;
-
-   Sort_By_Occurrences(IDs_By_Occurrence);
+   Sort_Containers_List(Containers_List);
+   -- for Info of Containers_List loop
+   --    Put_Line("ID " & Info.Id'Image & " with occurrences " & Info.Occurrences'Image);
+   -- end loop;
 
    declare
-      Highest1    : Container_ID := IDs_By_Occurrence(IDs_By_Occurrence'Last);
-      Highest1Val : Natural      := Occurrences(Highest1);
-      Highest2    : Container_ID := IDs_By_Occurrence(Input_Index'Pred(IDs_By_Occurrence'Last));
-      Highest2Val : Natural      := Occurrences(Highest2);
-      Highest3    : Container_ID := IDs_By_Occurrence(Input_Index'Pred(Input_Index'Pred(IDs_By_Occurrence'Last)));
-      Highest3Val : Natural      := Occurrences(Highest3);
+      Lowest  : array ( Natural range <> ) of Natural := (for Idx in 1 .. 3 => Positive(Containers_List(Idx).Id));
+      Highest : array ( Natural range <> ) of Natural := (for Idx in Containers_List'Last-2 .. Containers_List'Last => Positive(Containers_List(Idx).Id));
 
-      Result : Natural := Natural(Highest1) * Natural(Highest2) * Natural(Highest3);
+      Lowest_Mul  : Natural := Lowest'Reduce("*", 1);
+      Highest_Mul : Natural := Highest'Reduce("*", 1);
    begin
-      Put_Line("Highest IDs are " & Highest1'Image & ", " & Highest2'Image & ", " & Highest3'Image & ".");
-      Put_Line("Multiplying them together produces: " & Result'Image);
+      Put_Line("Highest IDs are:");
+      for Id of Highest loop
+         Put_Line(Id'Image);
+      end loop;
+      Put_Line("They multiply together as: " & Highest_Mul'Image);
+      Put_Line("Lowest IDs are:");
+      for Id of Lowest loop
+         Put_Line(Id'Image);
+      end loop;
+      Put_Line("They multiply together as: " & Lowest_Mul'Image);
    end;
 end Day1;
