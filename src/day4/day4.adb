@@ -28,11 +28,8 @@ procedure Day4 is
    function Get_Barcode return Input_Barcode is
       Line : String := Get_Line;
    begin
-      --Put_Line("Read the following input: " & Line);
       return (for C of Line => Character_To_Symbol(C));
    end Get_Barcode;
-   -- function Get_Barcode return Input_Barcode is
-   --    (for C of Get_Line => Character_To_Symbol(C));
    
    type Test_Result is (Pass, Fail, Hard_Fail);
 
@@ -58,17 +55,7 @@ procedure Day4 is
    ) return Boolean is
    begin
       if Trial_Prefix'Length = Trial_Length then
-         if Test_Complete_Code(Trial_Prefix, Input) then
-            --Put("  The following solution works: ");
-            --for Symbol of Trial_Prefix loop
-            --   Put(To_Lower(Symbol'Image));
-            --end loop;
-            --New_Line;
-
-            return True;
-         else
-            return False;
-         end if;
+         return Test_Complete_Code(Trial_Prefix, Input);
       else
          for Symbol in Instruction loop
             if Test_Code(Trial_Prefix & Symbol, Trial_Length, Input) then
@@ -83,7 +70,6 @@ procedure Day4 is
    function Find_Shortest_Solution ( Input : Input_Barcode ) return Positive is
    begin
       for Trial_Length in Input'Range loop
-         --Put_Line("  Trying a code of length " & Trial_Length'Image);
          for First_Symbol in Instruction loop
             if Test_Code((1 => First_Symbol), Trial_Length, Input) then
                return Trial_Length;
@@ -96,13 +82,7 @@ procedure Day4 is
    Total_Instructions : Natural := 0;
 begin
    while not End_Of_File loop
-      declare
-         Input : Input_Barcode := Get_Barcode;
-         Shortest : Positive := Find_Shortest_Solution(Input);
-      begin
-         --Put_Line("  Shortest solution for it is: " & Shortest'Image);
-         Total_Instructions := Total_Instructions + Shortest;
-      end;
+      Total_Instructions := Total_Instructions + Find_Shortest_Solution(Get_Barcode);
    end loop;
 
    Put_Line("Solution: " & Total_Instructions'Image & " instructions.");
