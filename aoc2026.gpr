@@ -5,7 +5,7 @@ project Aoc2026 is
    for Object_Dir use "obj/" & Aoc2026_Config.Build_Profile;
    for Create_Missing_Dirs use "True";
    for Exec_Dir use "bin";
-   for Main use ("day1.adb", "day2.adb", "day3.adb");
+   for Main use ("day1.adb", "day2.adb", "day3.adb", "day4.adb");
 
    package Compiler is
       for Default_Switches ("Ada") use Aoc2026_Config.Ada_Compiler_Switches & ("-gnat2022");
